@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Game Database - Frontend</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card h3 {
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px 0;
+            width: 100%;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        .results {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .item {
+            background: white;
+            margin: 5px 0;
+            padding: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .loading { background-color: #fff3cd; color: #856404; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎮 Video Game Database</h1>
+        <p>Spring Boot Backend + MongoDB Atlas</p>
+        <div id="backendStatus" class="status loading">Checking backend connection...</div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h3>🕹️ Platforms</h3>
+            <button onclick="loadPlatforms()">Load All Platforms</button>
+            <button onclick="searchPlatforms()">Search Steam</button>
+            <div id="platformResults" class="results"></div>
+        </div>
+
+        <div class="card">
+            <h3>🎯 Genres</h3>
+            <button onclick="loadGenres()">Load All Genres</button>
+            <button onclick="searchGenres()">Search Action Games</button>
+            <div id="genreResults" class="results"></div>
+        </div>
+
+        <div class="card">
+            <h3>🎮 Video Games</h3>
+            <button onclick="loadGames()">Load All Games</button>
+            <div id="gameResults" class="results"></div>
+        </div>
+
+        <div class="card">
+            <h3>👥 Users</h3>
+            <button onclick="loadUsers()">Load All Users</button>
+            <div id="userResults" class="results"></div>
+        </div>
+
+        <div class="card">
+            <h3>👨‍💻 Contributors</h3>
+            <button onclick="loadContributors()">Load All Contributors</button>
+            <button onclick="loadDevelopers()">Load Developers Only</button>
+            <div id="contributorResults" class="results"></div>
+        </div>
+
+        <div class="card">
+            <h3>⭐ Collections</h3>
+            <button onclick="loadCollections()">Load All Collections</button>
+            <div id="collectionResults" class="results"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+
+        // Check backend status on load
+        window.onload = function() {
+            checkBackendStatus();
+        };
+
+        async function checkBackendStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/platforms`);
+                if (response.ok) {
+                    document.getElementById('backendStatus').className = 'status success';
+                    document.getElementById('backendStatus').textContent = '✅ Backend Connected Successfully!';
+                } else {
+                    throw new Error('Backend not responding');
+                }
+            } catch (error) {
+                document.getElementById('backendStatus').className = 'status error';
+                document.getElementById('backendStatus').textContent = '❌ Backend Connection Failed - Make sure backend is running on port 8080';
+            }
+        }
+
+        async function apiCall(endpoint, resultElementId) {
+            const resultElement = document.getElementById(resultElementId);
+            resultElement.innerHTML = '<div class="loading">Loading...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                
+                const data = await response.json();
+                displayResults(data, resultElement);
+            } catch (error) {
+                resultElement.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+            }
+        }
+
+        function displayResults(data, element) {
+            if (!data || data.length === 0) {
+                element.innerHTML = '<div class="error">No data found</div>';
+                return;
+            }
+
+            const html = data.slice(0, 10).map(item => {
+                const content = Object.entries(item)
+                    .filter(([key]) => key !== 'id')
+                    .map(([key, value]) => {
+                        if (Array.isArray(value)) {
+                            return `<strong>${key}:</strong> [${value.length} items]`;
+                        }
+                        return `<strong>${key}:</strong> ${value}`;
+                    })
+                    .join('<br>');
+                return `<div class="item">${content}</div>`;
+            }).join('');
+
+            element.innerHTML = html + (data.length > 10 ? `<div class="item"><em>... and ${data.length - 10} more items</em></div>` : '');
+        }
+
+        // Platform functions
+        function loadPlatforms() {
+            apiCall('/platforms', 'platformResults');
+        }
+
+        function searchPlatforms() {
+            apiCall('/platforms/search?name=Steam', 'platformResults');
+        }
+
+        // Genre functions
+        function loadGenres() {
+            apiCall('/genres', 'genreResults');
+        }
+
+        function searchGenres() {
+            apiCall('/genres/search?name=Action', 'genreResults');
+        }
+
+        // Game functions
+        function loadGames() {
+            apiCall('/video-games', 'gameResults');
+        }
+
+        // User functions
+        function loadUsers() {
+            apiCall('/users/public', 'userResults');
+        }
+
+        // Contributor functions
+        function loadContributors() {
+            apiCall('/contributors', 'contributorResults');
+        }
+
+        function loadDevelopers() {
+            apiCall('/contributors/type/developer', 'contributorResults');
+        }
+
+        // Collection functions
+        function loadCollections() {
+            apiCall('/collections', 'collectionResults');
+        }
+    </script>
+</body>
+</html>

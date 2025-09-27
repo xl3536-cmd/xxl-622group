@@ -1,0 +1,25 @@
+# Application Configuration Template
+# Copy this file to application.properties and fill in your actual values
+
+# JWT settings
+app.jwtSecret=YOUR_JWT_SECRET_HERE
+app.jwtExpirationInMs=86400000
+
+# MongoDB settings - REPLACE WITH YOUR MONGODB ATLAS CREDENTIALS
+spring.data.mongodb.uri=mongodb+srv://USERNAME:PASSWORD@cluster0.xxxxx.mongodb.net/game_db?retryWrites=true&w=majority
+spring.data.mongodb.database=game_db
+
+# MongoDB connection settings
+spring.data.mongodb.auto-index-creation=true
+spring.data.mongodb.ssl.enabled=true
+
+# Server settings
+server.port=8080
+
+# Spring Boot settings
+spring.main.allow-bean-definition-overriding=true
+spring.main.allow-circular-references=true
+
+# Logging
+logging.level.com.videogamedb=DEBUG
+logging.level.org.springframework.security=DEBUG

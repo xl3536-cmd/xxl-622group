@@ -1,0 +1,462 @@
+--- video-game-cli/src/main/java/com/videogamedb/cli/Main.java ---
+package com.videogamedb.cli;
+
+import com.videogamedb.cli.commands.AuthCommand;
+import com.videogamedb.cli.commands.UserCommand;
+import com.videogamedb.cli.commands.GameCommand;
+import com.videogamedb.cli.commands.CollectionCommand;
+import com.videogamedb.cli.util.ConsoleUtils;
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+
+import java.util.Scanner;
+
+@Command(name = "videogamedb", description = "Video Game Database CLI Client", mixinStandardHelpOptions = true, subcommands = {
+        AuthCommand.class,
+        UserCommand.class,
+        GameCommand.class,
+        CollectionCommand.class
+})
+public class Main {
+    public static void main(String[] args) {
+        if (args.length > 0) {
+            int exitCode = new CommandLine(new Main()).execute(args);
+            System.exit(exitCode);
+        } else {
+            // Interactive mode
+            runInteractiveMode();
+        }
+    }
+
+    private static void runInteractiveMode() {
+        Scanner scanner = new Scanner(System.in);
+        boolean running = true;
+
+        while (running) {
+            ConsoleUtils.printHeader("Video Game Database CLI");
+            System.out.println("1. Login");
+            System.out.println("2. User Management");
+            System.out.println("3. Game Management");
+            System.out.println("4. Collection Management");
+            System.out.println("5. Exit");
+            System.out.print("Select an option: ");
+
+            String choice = scanner.nextLine();
+
+            switch (choice) {
+                case "1":
+                    AuthCommand auth = new AuthCommand();
+                    auth.run();
+                    break;
+                case "2":
+                    UserCommand user = new UserCommand();
+                    user.run();
+                    break;
+                case "3":
+                    GameCommand game = new GameCommand();
+                    game.run();
+                    break;
+                case "4":
+                    CollectionCommand collection = new CollectionCommand();
+                    collection.run();
+                    break;
+                case "5":
+                    running = false;
+                    break;
+                default:
+                    System.out.println("Invalid option. Please try again.");
+            }
+        }
+
+        scanner.close();
+        System.out.println("Goodbye!");
+    }
+}
+
+--- video-game-cli/src/main/java/com/videogamedb/cli/util/ConsoleUtils.java ---
+package com.videogamedb.cli.util;
+
+public class ConsoleUtils {}
+
+
+--- video-game-cli/src/main/java/com/videogamedb/cli/util/SecurityUtils.java ---
+package com.videogamedb.cli.util;
+
+public class SecurityUtils {}
+
+
+--- video-game-cli/src/main/java/com/videogamedb/cli/util/ConfigLoader.java ---
+package com.videogamedb.cli.util;
+
+import io.github.cdimascio.dotenv.Dotenv;
+import java.util.Optional;
+
+public class ConfigLoader {
+    private static Dotenv dotenv;
+
+    static {
+        dotenv = Dotenv.configure()
+                .ignoreIfMissing()
+                .load();
+    }
+
+    public static String getApiBaseUrl() {
+        return Optional.ofNullable(dotenv.get("API_BASE_URL"))
+                .orElse("http://localhost:8080");
+    }
+
+    public static String getJwtToken() {
+        // First try environment variable, then .env file
+        return Optional.ofNullable(System.getenv("JWT_TOKEN"))
+                .orElse(dotenv.get("JWT_TOKEN"));
+    }
+
+    public static void setJwtToken(String token) {
+        // Set as system property for current session only
+        // In production, consider using a secure token storage
+        System.setProperty("JWT_TOKEN", token);
+    }
+
+    // Don't expose MongoDB URI in CLI for security reasons
+    // The CLI shouldn't need direct DB access
+}
+
+--- video-game-cli/src/main/java/com/videogamedb/cli/models/User.java ---
+package com.videogamedb.cli.models;
+
+public class User {}
+
+
+--- video-game-cli/src/main/java/com/videogamedb/cli/models/SignUpRequest.java ---
+package com.videogamedb.cli.models;
+
+public class SignUpRequest {}
+
+
+--- video-game-cli/src/main/java/com/videogamedb/cli/models/LoginRequest.java ---
+package com.videogamedb.cli.models;
+
+public class LoginRequest {}
+
+
+--- video-game-cli/src/main/java/com/videogamedb/cli/models/JwtResponse.java ---
+package com.videogamedb.cli.models;
+
+public class JwtResponse {}
+
+
+--- video-game-cli/src/main/java/com/videogamedb/cli/commands/GameCommand.java ---
+package com.videogamedb.cli.commands;
+
+public class GameCommand {}
+
+
+--- video-game-cli/src/main/java/com/videogamedb/cli/commands/CollectionCommand.java ---
+package com.videogamedb.cli.commands;
+
+public class CollectionCommand {}
+
+
+--- video-game-cli/src/main/java/com/videogamedb/cli/commands/AuthCommand.java ---
+package com.videogamedb.cli.commands;
+
+public class AuthCommand {}
+
+
+--- video-game-cli/src/main/java/com/videogamedb/cli/commands/UserCommand.java ---
+package com.videogamedb.cli.commands;
+
+import com.videogamedb.cli.models.User;
+import com.videogamedb.cli.services.UserService;
+import com.videogamedb.cli.util.ConsoleUtils;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.Option;
+
+import java.util.Scanner;
+
+@Command(name = "user", description = "User management operations")
+public class UserCommand implements Runnable {
+    private final UserService userService = new UserService();
+    private final Scanner scanner = new Scanner(System.in);
+
+    @Option(names = { "-l", "--list" }, description = "List all users")
+    private boolean listUsers;
+
+    @Option(names = { "-g", "--get" }, description = "Get user by ID")
+    private String userId;
+
+    @Override
+    public void run() {
+        if (listUsers) {
+            listUsers();
+        } else if (userId != null) {
+            getUserById(userId);
+        } else {
+            showUserMenu();
+        }
+    }
+
+    private void showUserMenu() {
+        boolean back = false;
+
+        while (!back) {
+            ConsoleUtils.printHeader("User Management");
+            System.out.println("1. List all users");
+            System.out.println("2. Get user by ID");
+            System.out.println("3. Create user");
+            System.out.println("4. Update user");
+            System.out.println("5. Delete user");
+            System.out.println("6. Back to main menu");
+            System.out.print("Select an option: ");
+
+            String choice = scanner.nextLine();
+
+            try {
+                switch (choice) {
+                    case "1":
+                        listUsers();
+                        break;
+                    case "2":
+                        System.out.print("Enter user ID: ");
+                        String id = scanner.nextLine();
+                        getUserById(id);
+                        break;
+                    case "3":
+                        createUser();
+                        break;
+                    case "4":
+                        updateUser();
+                        break;
+                    case "5":
+                        deleteUser();
+                        break;
+                    case "6":
+                        back = true;
+                        break;
+                    default:
+                        System.out.println("Invalid option. Please try again.");
+                }
+            } catch (Exception e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+
+            if (!back) {
+                System.out.println("\nPress Enter to continue...");
+                scanner.nextLine();
+            }
+        }
+    }
+
+    private void listUsers() {
+        try {
+            var users = userService.getAllUsers();
+            ConsoleUtils.printTable(users,
+                    new String[] { "ID", "Username", "Email", "Role" },
+                    user -> new String[] {
+                            user.getId(),
+                            user.getUsernameEnc(),
+                            user.getEmailMasked(),
+                            user.getRole()
+                    });
+        } catch (Exception e) {
+            System.out.println("Error fetching users: " + e.getMessage());
+        }
+    }
+
+    private void getUserById(String id) {
+        try {
+            User user = userService.getUserById(id);
+            ConsoleUtils.printObject(user);
+        } catch (Exception e) {
+            System.out.println("Error fetching user: " + e.getMessage());
+        }
+    }
+
+    private void createUser() {
+        try {
+            User user = new User();
+            System.out.print("Enter username: ");
+            user.setUsernameEnc(scanner.nextLine());
+            System.out.print("Enter email: ");
+            user.setEmailEnc(scanner.nextLine());
+            System.out.print("Enter first name: ");
+            user.setFirstNameEnc(scanner.nextLine());
+            System.out.print("Enter last name: ");
+            user.setLastNameEnc(scanner.nextLine());
+            System.out.print("Enter role: ");
+            user.setRole(scanner.nextLine());
+
+            User createdUser = userService.createUser(user);
+            System.out.println("User created successfully:");
+            ConsoleUtils.printObject(createdUser);
+        } catch (Exception e) {
+            System.out.println("Error creating user: " + e.getMessage());
+        }
+    }
+
+    // Additional methods for updateUser and deleteUser would go here
+}
+
+--- video-game-cli/src/main/java/com/videogamedb/cli/services/ApiClient.java ---
+package com.videogamedb.cli.services;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.videogamedb.cli.util.ConfigLoader;
+import org.apache.http.client.methods.HttpRequestBase;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.util.EntityUtils;
+
+public abstract class ApiClient {
+    protected final ObjectMapper objectMapper = new ObjectMapper();
+
+    protected String executeRequest(HttpRequestBase request) throws Exception {
+        String token = ConfigLoader.getJwtToken();
+        if (token != null && !token.isEmpty()) {
+            request.setHeader("Authorization", "Bearer " + token);
+        }
+
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            var response = client.execute(request);
+            String responseBody = EntityUtils.toString(response.getEntity());
+
+            if (response.getStatusLine().getStatusCode() >= 400) {
+                throw new RuntimeException("API request failed: " + responseBody);
+            }
+
+            return responseBody;
+        }
+    }
+}
+
+--- video-game-cli/src/main/java/com/videogamedb/cli/services/UserService.java ---
+package com.videogamedb.cli.services;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.videogamedb.cli.models.User;
+import com.videogamedb.cli.util.ConfigLoader;
+import org.apache.http.HttpResponse;
+import org.apache.http.client.methods.HttpGet;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.client.methods.HttpPut;
+import org.apache.http.client.methods.HttpDelete;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.util.EntityUtils;
+
+import java.util.Arrays;
+import java.util.List;
+
+public class UserService extends ApiClient {
+    private static final String USERS_BASE_URL = ConfigLoader.getApiBaseUrl() + "/api/users";
+
+    public List<User> getAllUsers() throws Exception {
+        HttpGet request = new HttpGet(USERS_BASE_URL);
+        String response = executeRequest(request);
+        return Arrays.asList(objectMapper.readValue(response, User[].class));
+    }
+
+    public User getUserById(String id) throws Exception {
+        HttpGet request = new HttpGet(USERS_BASE_URL + "/" + id);
+        String response = executeRequest(request);
+        return objectMapper.readValue(response, User.class);
+    }
+
+    public User createUser(User user) throws Exception {
+        HttpPost request = new HttpPost(USERS_BASE_URL);
+        String json = objectMapper.writeValueAsString(user);
+        request.setEntity(new StringEntity(json));
+        request.setHeader("Content-Type", "application/json");
+
+        String response = executeRequest(request);
+        return objectMapper.readValue(response, User.class);
+    }
+
+    public User updateUser(String id, User user) throws Exception {
+        HttpPut request = new HttpPut(USERS_BASE_URL + "/" + id);
+        String json = objectMapper.writeValueAsString(user);
+        request.setEntity(new StringEntity(json));
+        request.setHeader("Content-Type", "application/json");
+
+        String response = executeRequest(request);
+        return objectMapper.readValue(response, User.class);
+    }
+
+    public void deleteUser(String id) throws Exception {
+        HttpDelete request = new HttpDelete(USERS_BASE_URL + "/" + id);
+        executeRequest(request);
+    }
+}
+
+--- video-game-cli/src/main/java/com/videogamedb/cli/services/AuthService.java ---
+package com.videogamedb.cli.services;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.videogamedb.cli.models.LoginRequest;
+import com.videogamedb.cli.models.JwtResponse;
+import com.videogamedb.cli.models.SignUpRequest;
+import com.videogamedb.cli.util.ConfigLoader;
+import org.apache.http.HttpResponse;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.util.EntityUtils;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class AuthService {
+    private static final String AUTH_BASE_URL = ConfigLoader.getApiBaseUrl() + "/api/auth";
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
+    public JwtResponse login(String username, String password) throws Exception {
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            HttpPost post = new HttpPost(AUTH_BASE_URL + "/login");
+
+            LoginRequest loginRequest = new LoginRequest(username, password);
+            String json = objectMapper.writeValueAsString(loginRequest);
+
+            post.setEntity(new StringEntity(json));
+            post.setHeader("Content-Type", "application/json");
+
+            HttpResponse response = client.execute(post);
+            String responseBody = EntityUtils.toString(response.getEntity());
+
+            if (response.getStatusLine().getStatusCode() == 200) {
+                JwtResponse jwtResponse = objectMapper.readValue(responseBody, JwtResponse.class);
+                ConfigLoader.setJwtToken(jwtResponse.getToken());
+                return jwtResponse;
+            } else {
+                throw new RuntimeException("Login failed: " + responseBody);
+            }
+        }
+    }
+
+    public Map<String, Object> register(SignUpRequest signUpRequest) throws Exception {
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            HttpPost post = new HttpPost(AUTH_BASE_URL + "/register");
+
+            String json = objectMapper.writeValueAsString(signUpRequest);
+            post.setEntity(new StringEntity(json));
+            post.setHeader("Content-Type", "application/json");
+
+            HttpResponse response = client.execute(post);
+            String responseBody = EntityUtils.toString(response.getEntity());
+
+            if (response.getStatusLine().getStatusCode() == 200) {
+                return objectMapper.readValue(responseBody, HashMap.class);
+            } else {
+                throw new RuntimeException("Registration failed: " + responseBody);
+            }
+        }
+    }
+}
+
+--- video-game-cli/src/main/java/com/videogamedb/cli/services/GameService.java ---
+package com.videogamedb.cli.services;
+
+public class GameService {}
+
+

@@ -1,0 +1,17 @@
+_id                      | genre_name
+-------------------------+-----------
+68d835e5041a9d236986e1f9 | Action    
+68d835e5041a9d236986e1fa | Adventure 
+68d835e5041a9d236986e1fb | RPG       
+68d835e5041a9d236986e1fc | FPS       
+68d835e5041a9d236986e1fd | Puzzle    
+68d835e5041a9d236986e1fe | Platformer
+68d835e5041a9d236986e1ff | Strategy  
+68d835e5041a9d236986e200 | Sports    
+68d835e5041a9d236986e201 | Simulation
+68d835e5041a9d236986e202 | Horror    
+68d835e5041a9d236986e203 | MMO       
+68d835e5041a9d236986e204 | Racing    
+68d835e5041a9d236986e205 | Fighting  
+68d835e5041a9d236986e206 | Sandbox   
+68d835e5041a9d236986e207 | Survival  

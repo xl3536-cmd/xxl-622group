@@ -1,0 +1,6 @@
+# Login Credentials Template
+# Copy this file to login.txt and fill in your actual credentials
+
+# Format: username on first line, password on second line
+USERNAME_HERE
+PASSWORD_HERE

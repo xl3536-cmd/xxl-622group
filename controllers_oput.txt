@@ -1,0 +1,1308 @@
+--- backend/src/main/java/com/videogamedb/app/controllers/ContributorController.java ---
+// ContributorController.java
+package com.videogamedb.app.controllers;
+
+import com.videogamedb.app.models.Contributor;
+import com.videogamedb.app.services.ContributorService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/contributors")
+public class ContributorController {
+    private final ContributorService contributorService;
+
+    public ContributorController(ContributorService contributorService) {
+        this.contributorService = contributorService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Contributor>> getAllContributors() {
+        List<Contributor> contributors = contributorService.getAllContributors();
+        return ResponseEntity.ok(contributors);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Contributor> getContributorById(@PathVariable String id) {
+        Optional<Contributor> contributor = contributorService.getContributorById(id);
+        return contributor.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/type/{type}")
+    public ResponseEntity<List<Contributor>> getContributorsByType(@PathVariable String type) {
+        List<Contributor> contributors = contributorService.getContributorsByType(type);
+        return ResponseEntity.ok(contributors);
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<Contributor>> searchContributorsByName(@RequestParam String name) {
+        List<Contributor> contributors = contributorService.searchContributorsByName(name);
+        return ResponseEntity.ok(contributors);
+    }
+
+    @PostMapping
+    public ResponseEntity<Contributor> createContributor(@RequestBody Contributor contributor) {
+        Contributor createdContributor = contributorService.createContributor(contributor);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdContributor);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Contributor> updateContributor(
+            @PathVariable String id,
+            @RequestBody Contributor contributorDetails) {
+        Contributor updatedContributor = contributorService.updateContributor(id, contributorDetails);
+        if (updatedContributor != null) {
+            return ResponseEntity.ok(updatedContributor);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteContributor(@PathVariable String id) {
+        contributorService.deleteContributor(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+
+--- backend/src/main/java/com/videogamedb/app/controllers/OwnedGameController.java ---
+// OwnedGameController.java
+package com.videogamedb.app.controllers;
+
+import com.videogamedb.app.models.OwnedGame;
+import com.videogamedb.app.services.OwnedGameService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/owned-games")
+public class OwnedGameController {
+    private final OwnedGameService ownedGameService;
+
+    public OwnedGameController(OwnedGameService ownedGameService) {
+        this.ownedGameService = ownedGameService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<OwnedGame>> getAllOwnedGames() {
+        List<OwnedGame> ownedGames = ownedGameService.getAllOwnedGames();
+        return ResponseEntity.ok(ownedGames);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<OwnedGame> getOwnedGameById(@PathVariable String id) {
+        Optional<OwnedGame> ownedGame = ownedGameService.getOwnedGameById(id);
+        return ownedGame.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<OwnedGame>> getOwnedGamesByUserId(@PathVariable String userId) {
+        List<OwnedGame> ownedGames = ownedGameService.getOwnedGamesByUserId(userId);
+        return ResponseEntity.ok(ownedGames);
+    }
+
+    @GetMapping("/game/{gameId}")
+    public ResponseEntity<List<OwnedGame>> getOwnedGamesByGameId(@PathVariable String gameId) {
+        List<OwnedGame> ownedGames = ownedGameService.getOwnedGamesByGameId(gameId);
+        return ResponseEntity.ok(ownedGames);
+    }
+
+    @GetMapping("/user/{userId}/game/{gameId}")
+    public ResponseEntity<OwnedGame> getOwnedGameByUserIdAndGameId(
+            @PathVariable String userId,
+            @PathVariable String gameId) {
+        OwnedGame ownedGame = ownedGameService.getOwnedGameByUserIdAndGameId(userId, gameId);
+        if (ownedGame != null) {
+            return ResponseEntity.ok(ownedGame);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @GetMapping("/acquired-after")
+    public ResponseEntity<List<OwnedGame>> getOwnedGamesAcquiredAfter(@RequestParam LocalDateTime date) {
+        List<OwnedGame> ownedGames = ownedGameService.getOwnedGamesAcquiredAfter(date);
+        return ResponseEntity.ok(ownedGames);
+    }
+
+    @GetMapping("/user/{userId}/count")
+    public ResponseEntity<Long> countOwnedGamesByUserId(@PathVariable String userId) {
+        long count = ownedGameService.countOwnedGamesByUserId(userId);
+        return ResponseEntity.ok(count);
+    }
+
+    @PostMapping
+    public ResponseEntity<OwnedGame> createOwnedGame(@RequestBody OwnedGame ownedGame) {
+        OwnedGame createdOwnedGame = ownedGameService.createOwnedGame(ownedGame);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdOwnedGame);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<OwnedGame> updateOwnedGame(
+            @PathVariable String id,
+            @RequestBody OwnedGame ownedGameDetails) {
+        OwnedGame updatedOwnedGame = ownedGameService.updateOwnedGame(id, ownedGameDetails);
+        if (updatedOwnedGame != null) {
+            return ResponseEntity.ok(updatedOwnedGame);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteOwnedGame(@PathVariable String id) {
+        ownedGameService.deleteOwnedGame(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+
+--- backend/src/main/java/com/videogamedb/app/controllers/VideoGameController.java ---
+// VideoGameController.java
+package com.videogamedb.app.controllers;
+
+import com.videogamedb.app.models.VideoGame;
+import com.videogamedb.app.services.VideoGameService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/video-games")
+public class VideoGameController {
+    private final VideoGameService videoGameService;
+
+    public VideoGameController(VideoGameService videoGameService) {
+        this.videoGameService = videoGameService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<VideoGame>> getAllVideoGames() {
+        List<VideoGame> videoGames = videoGameService.getAllVideoGames();
+        return ResponseEntity.ok(videoGames);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<VideoGame> getVideoGameById(@PathVariable String id) {
+        Optional<VideoGame> videoGame = videoGameService.getVideoGameById(id);
+        return videoGame.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<VideoGame>> searchVideoGamesByTitle(@RequestParam String title) {
+        List<VideoGame> videoGames = videoGameService.searchVideoGamesByTitle(title);
+        return ResponseEntity.ok(videoGames);
+    }
+
+    @GetMapping("/esrb/{esrbRating}")
+    public ResponseEntity<List<VideoGame>> getVideoGamesByEsrb(@PathVariable String esrbRating) {
+        List<VideoGame> videoGames = videoGameService.getVideoGamesByEsrb(esrbRating);
+        return ResponseEntity.ok(videoGames);
+    }
+
+    @GetMapping("/developer/{developerId}")
+    public ResponseEntity<List<VideoGame>> getVideoGamesByDeveloperId(@PathVariable String developerId) {
+        List<VideoGame> videoGames = videoGameService.getVideoGamesByDeveloperId(developerId);
+        return ResponseEntity.ok(videoGames);
+    }
+
+    @GetMapping("/publisher/{publisherId}")
+    public ResponseEntity<List<VideoGame>> getVideoGamesByPublisherId(@PathVariable String publisherId) {
+        List<VideoGame> videoGames = videoGameService.getVideoGamesByPublisherId(publisherId);
+        return ResponseEntity.ok(videoGames);
+    }
+
+    @GetMapping("/genre/{genreId}")
+    public ResponseEntity<List<VideoGame>> getVideoGamesByGenreId(@PathVariable String genreId) {
+        List<VideoGame> videoGames = videoGameService.getVideoGamesByGenreId(genreId);
+        return ResponseEntity.ok(videoGames);
+    }
+
+    @GetMapping("/title/{title}/esrb/{esrb}")
+    public ResponseEntity<List<VideoGame>> getVideoGamesByTitleAndEsrb(
+            @PathVariable String title,
+            @PathVariable String esrb) {
+        List<VideoGame> videoGames = videoGameService.getVideoGamesByTitleAndEsrb(title, esrb);
+        return ResponseEntity.ok(videoGames);
+    }
+
+    @GetMapping("/developer/{developerId}/count")
+    public ResponseEntity<Long> countVideoGamesByDeveloperId(@PathVariable String developerId) {
+        long count = videoGameService.countVideoGamesByDeveloperId(developerId);
+        return ResponseEntity.ok(count);
+    }
+
+    @GetMapping("/publisher/{publisherId}/count")
+    public ResponseEntity<Long> countVideoGamesByPublisherId(@PathVariable String publisherId) {
+        long count = videoGameService.countVideoGamesByPublisherId(publisherId);
+        return ResponseEntity.ok(count);
+    }
+
+    @PostMapping
+    public ResponseEntity<VideoGame> createVideoGame(@RequestBody VideoGame videoGame) {
+        VideoGame createdVideoGame = videoGameService.createVideoGame(videoGame);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdVideoGame);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<VideoGame> updateVideoGame(
+            @PathVariable String id,
+            @RequestBody VideoGame videoGameDetails) {
+        VideoGame updatedVideoGame = videoGameService.updateVideoGame(id, videoGameDetails);
+        if (updatedVideoGame != null) {
+            return ResponseEntity.ok(updatedVideoGame);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteVideoGame(@PathVariable String id) {
+        videoGameService.deleteVideoGame(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+
+--- backend/src/main/java/com/videogamedb/app/controllers/PlaySessionController.java ---
+// PlaySessionController.java
+package com.videogamedb.app.controllers;
+
+import com.videogamedb.app.models.PlaySession;
+import com.videogamedb.app.services.PlaySessionService;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/play-sessions")
+public class PlaySessionController {
+    private final PlaySessionService playSessionService;
+
+    public PlaySessionController(PlaySessionService playSessionService) {
+        this.playSessionService = playSessionService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<PlaySession>> getAllPlaySessions() {
+        List<PlaySession> playSessions = playSessionService.getAllPlaySessions();
+        return ResponseEntity.ok(playSessions);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<PlaySession> getPlaySessionById(@PathVariable String id) {
+        Optional<PlaySession> playSession = playSessionService.getPlaySessionById(id);
+        return playSession.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<PlaySession>> getPlaySessionsByUserId(@PathVariable String userId) {
+        List<PlaySession> playSessions = playSessionService.getPlaySessionsByUserId(userId);
+        return ResponseEntity.ok(playSessions);
+    }
+
+    @GetMapping("/game/{gameId}")
+    public ResponseEntity<List<PlaySession>> getPlaySessionsByGameId(@PathVariable String gameId) {
+        List<PlaySession> playSessions = playSessionService.getPlaySessionsByGameId(gameId);
+        return ResponseEntity.ok(playSessions);
+    }
+
+    @GetMapping("/user/{userId}/game/{gameId}")
+    public ResponseEntity<List<PlaySession>> getPlaySessionsByUserIdAndGameId(
+            @PathVariable String userId,
+            @PathVariable String gameId) {
+        List<PlaySession> playSessions = playSessionService.getPlaySessionsByUserIdAndGameId(userId, gameId);
+        return ResponseEntity.ok(playSessions);
+    }
+
+    @GetMapping("/after")
+    public ResponseEntity<List<PlaySession>> getPlaySessionsAfter(@RequestParam LocalDateTime date) {
+        List<PlaySession> playSessions = playSessionService.getPlaySessionsAfter(date);
+        return ResponseEntity.ok(playSessions);
+    }
+
+    @GetMapping("/range")
+    public ResponseEntity<List<PlaySession>> getPlaySessionsBetween(
+            @RequestParam LocalDateTime start,
+            @RequestParam LocalDateTime end) {
+        List<PlaySession> playSessions = playSessionService.getPlaySessionsBetween(start, end);
+        return ResponseEntity.ok(playSessions);
+    }
+
+    @GetMapping("/user/{userId}/game/{gameId}/count")
+    public ResponseEntity<Long> countPlaySessionsByUserIdAndGameId(
+            @PathVariable String userId,
+            @PathVariable String gameId) {
+        long count = playSessionService.countPlaySessionsByUserIdAndGameId(userId, gameId);
+        return ResponseEntity.ok(count);
+    }
+
+    @GetMapping("/user/{userId}/latest")
+    public ResponseEntity<List<PlaySession>> getLatestPlaySessionsByUserId(
+            @PathVariable String userId,
+            Pageable pageable) {
+        List<PlaySession> playSessions = playSessionService.getLatestPlaySessionsByUserId(userId, pageable);
+        return ResponseEntity.ok(playSessions);
+    }
+
+    @PostMapping
+    public ResponseEntity<PlaySession> createPlaySession(@RequestBody PlaySession playSession) {
+        PlaySession createdPlaySession = playSessionService.createPlaySession(playSession);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdPlaySession);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<PlaySession> updatePlaySession(
+            @PathVariable String id,
+            @RequestBody PlaySession playSessionDetails) {
+        PlaySession updatedPlaySession = playSessionService.updatePlaySession(id, playSessionDetails);
+        if (updatedPlaySession != null) {
+            return ResponseEntity.ok(updatedPlaySession);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletePlaySession(@PathVariable String id) {
+        playSessionService.deletePlaySession(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+
+--- backend/src/main/java/com/videogamedb/app/controllers/CollectionController.java ---
+// CollectionController.java
+package com.videogamedb.app.controllers;
+
+import com.videogamedb.app.models.Collection;
+import com.videogamedb.app.services.CollectionService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/collections")
+public class CollectionController {
+    private final CollectionService collectionService;
+
+    public CollectionController(CollectionService collectionService) {
+        this.collectionService = collectionService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Collection>> getAllCollections() {
+        List<Collection> collections = collectionService.getAllCollections();
+        return ResponseEntity.ok(collections);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Collection> getCollectionById(@PathVariable String id) {
+        Optional<Collection> collection = collectionService.getCollectionById(id);
+        return collection.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<Collection>> getCollectionsByUserId(@PathVariable String userId) {
+        List<Collection> collections = collectionService.getCollectionsByUserId(userId);
+        return ResponseEntity.ok(collections);
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<Collection>> searchCollectionsByName(@RequestParam String name) {
+        List<Collection> collections = collectionService.searchCollectionsByName(name);
+        return ResponseEntity.ok(collections);
+    }
+
+    @GetMapping("/game/{gameId}")
+    public ResponseEntity<List<Collection>> getCollectionsByGameId(@PathVariable String gameId) {
+        List<Collection> collections = collectionService.getCollectionsByGameId(gameId);
+        return ResponseEntity.ok(collections);
+    }
+
+    @GetMapping("/user/{userId}/game/{gameId}")
+    public ResponseEntity<List<Collection>> getCollectionsByUserIdAndGameId(
+            @PathVariable String userId,
+            @PathVariable String gameId) {
+        List<Collection> collections = collectionService.getCollectionsByUserIdAndGameId(userId, gameId);
+        return ResponseEntity.ok(collections);
+    }
+
+    @PostMapping
+    public ResponseEntity<Collection> createCollection(@RequestBody Collection collection) {
+        Collection createdCollection = collectionService.createCollection(collection);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdCollection);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Collection> updateCollection(
+            @PathVariable String id,
+            @RequestBody Collection collectionDetails) {
+        Collection updatedCollection = collectionService.updateCollection(id, collectionDetails);
+        if (updatedCollection != null) {
+            return ResponseEntity.ok(updatedCollection);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteCollection(@PathVariable String id) {
+        collectionService.deleteCollection(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+
+--- backend/src/main/java/com/videogamedb/app/controllers/GlobalExceptionHandler.java ---
+package com.videogamedb.app.controllers;
+
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+    
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<?> globalExceptionHandler(Exception ex, WebRequest request) {
+        Map<String, Object> errorDetails = new HashMap<>();
+        errorDetails.put("timestamp", new Date());
+        errorDetails.put("message", ex.getMessage());
+        errorDetails.put("details", request.getDescription(false));
+        
+        return new ResponseEntity<>(errorDetails, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+    
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<?> resourceNotFoundException(ResourceNotFoundException ex, WebRequest request) {
+        Map<String, Object> errorDetails = new HashMap<>();
+        errorDetails.put("timestamp", new Date());
+        errorDetails.put("message", ex.getMessage());
+        errorDetails.put("details", request.getDescription(false));
+        
+        return new ResponseEntity<>(errorDetails, HttpStatus.NOT_FOUND);
+    }
+}
+
+class ResourceNotFoundException extends RuntimeException {
+    public ResourceNotFoundException(String message) {
+        super(message);
+    }
+}
+
+--- backend/src/main/java/com/videogamedb/app/controllers/RatingController.java ---
+// RatingController.java
+package com.videogamedb.app.controllers;
+
+import com.videogamedb.app.models.Rating;
+import com.videogamedb.app.services.RatingService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/ratings")
+public class RatingController {
+    private final RatingService ratingService;
+
+    public RatingController(RatingService ratingService) {
+        this.ratingService = ratingService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Rating>> getAllRatings() {
+        List<Rating> ratings = ratingService.getAllRatings();
+        return ResponseEntity.ok(ratings);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Rating> getRatingById(@PathVariable String id) {
+        Optional<Rating> rating = ratingService.getRatingById(id);
+        return rating.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<Rating>> getRatingsByUserId(@PathVariable String userId) {
+        List<Rating> ratings = ratingService.getRatingsByUserId(userId);
+        return ResponseEntity.ok(ratings);
+    }
+
+    @GetMapping("/game/{gameId}")
+    public ResponseEntity<List<Rating>> getRatingsByGameId(@PathVariable String gameId) {
+        List<Rating> ratings = ratingService.getRatingsByGameId(gameId);
+        return ResponseEntity.ok(ratings);
+    }
+
+    @GetMapping("/user/{userId}/game/{gameId}")
+    public ResponseEntity<Rating> getRatingByUserIdAndGameId(
+            @PathVariable String userId,
+            @PathVariable String gameId) {
+        Optional<Rating> rating = ratingService.getRatingByUserIdAndGameId(userId, gameId);
+        return rating.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/min-rating/{minRating}")
+    public ResponseEntity<List<Rating>> getRatingsWithMinRating(@PathVariable Integer minRating) {
+        List<Rating> ratings = ratingService.getRatingsWithMinRating(minRating);
+        return ResponseEntity.ok(ratings);
+    }
+
+    @GetMapping("/after")
+    public ResponseEntity<List<Rating>> getRatingsAfter(@RequestParam LocalDateTime date) {
+        List<Rating> ratings = ratingService.getRatingsAfter(date);
+        return ResponseEntity.ok(ratings);
+    }
+
+    @GetMapping("/game/{gameId}/ratings-only")
+    public ResponseEntity<List<Rating>> getRatingsByGameIdOnlyRating(@PathVariable String gameId) {
+        List<Rating> ratings = ratingService.getRatingsByGameIdOnlyRating(gameId);
+        return ResponseEntity.ok(ratings);
+    }
+
+    @GetMapping("/game/{gameId}/count")
+    public ResponseEntity<Long> countRatingsByGameId(@PathVariable String gameId) {
+        long count = ratingService.countRatingsByGameId(gameId);
+        return ResponseEntity.ok(count);
+    }
+
+    @GetMapping("/game/{gameId}/rating/{rating}/count")
+    public ResponseEntity<Long> countRatingsByGameIdAndRating(
+            @PathVariable String gameId,
+            @PathVariable Integer rating) {
+        long count = ratingService.countRatingsByGameIdAndRating(gameId, rating);
+        return ResponseEntity.ok(count);
+    }
+
+    @PostMapping
+    public ResponseEntity<Rating> createRating(@RequestBody Rating rating) {
+        Rating createdRating = ratingService.createRating(rating);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdRating);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Rating> updateRating(
+            @PathVariable String id,
+            @RequestBody Rating ratingDetails) {
+        Rating updatedRating = ratingService.updateRating(id, ratingDetails);
+        if (updatedRating != null) {
+            return ResponseEntity.ok(updatedRating);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteRating(@PathVariable String id) {
+        ratingService.deleteRating(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+
+--- backend/src/main/java/com/videogamedb/app/controllers/PlatformController.java ---
+// PlatformController.java
+package com.videogamedb.app.controllers;
+
+import com.videogamedb.app.models.Platform;
+import com.videogamedb.app.services.PlatformService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/platforms")
+public class PlatformController {
+    private final PlatformService platformService;
+
+    public PlatformController(PlatformService platformService) {
+        this.platformService = platformService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Platform>> getAllPlatforms() {
+        List<Platform> platforms = platformService.getAllPlatforms();
+        return ResponseEntity.ok(platforms);
+    }
+
+    @GetMapping("/{id")
+    public ResponseEntity<Platform> getPlatformById(@PathVariable String id) {
+        Optional<Platform> platform = platformService.getPlatformById(id);
+        return platform.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<Platform>> searchPlatformsByName(@RequestParam String name) {
+        List<Platform> platforms = platformService.searchPlatformsByName(name);
+        return ResponseEntity.ok(platforms);
+    }
+
+    @GetMapping("/name/{name}")
+    public ResponseEntity<Platform> getPlatformByName(@PathVariable String name) {
+        Platform platform = platformService.getPlatformByName(name);
+        if (platform != null) {
+            return ResponseEntity.ok(platform);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @PostMapping
+    public ResponseEntity<Platform> createPlatform(@RequestBody Platform platform) {
+        Platform createdPlatform = platformService.createPlatform(platform);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdPlatform);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Platform> updatePlatform(
+            @PathVariable String id,
+            @RequestBody Platform platformDetails) {
+        Platform updatedPlatform = platformService.updatePlatform(id, platformDetails);
+        if (updatedPlatform != null) {
+            return ResponseEntity.ok(updatedPlatform);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletePlatform(@PathVariable String id) {
+        platformService.deletePlatform(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+
+--- backend/src/main/java/com/videogamedb/app/controllers/AuthController.java ---
+package com.videogamedb.app.controllers;
+
+import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.videogamedb.app.models.User;
+import com.videogamedb.app.payload.JwtResponse;
+import com.videogamedb.app.payload.LoginRequest;
+import com.videogamedb.app.payload.SignUpRequest;
+import com.videogamedb.app.repositories.UserRepository;
+import com.videogamedb.app.security.JwtTokenProvider;
+import com.videogamedb.app.security.UserPrincipal;
+import com.videogamedb.app.util.Pbkdf2Hasher;
+
+import jakarta.validation.Valid;
+
+@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private Pbkdf2Hasher pbkdf2Hasher;
+
+    @Autowired
+    private JwtTokenProvider jwtProvider;
+
+    @PostMapping("/login")
+    public ResponseEntity<?> authenticateUser(@RequestBody LoginRequest loginRequest) {
+
+        User user = userRepository.findByUsernameEnc(loginRequest.getUsername())
+                .orElseThrow(() -> new BadCredentialsException("User not found"));
+
+        // Verify password using PBKDF2
+        boolean passwordMatches = pbkdf2Hasher.verifyPassword(
+                loginRequest.getPassword(),
+                user.getPasswordHash(),
+                user.getPasswordSalt());
+
+        if (!passwordMatches) {
+            throw new BadCredentialsException("Bad credentials");
+        }
+
+        // Build UserPrincipal
+        UserPrincipal userPrincipal = UserPrincipal.create(user);
+
+        // Build authentication with UserPrincipal
+        Authentication authentication = new UsernamePasswordAuthenticationToken(
+                userPrincipal, null, userPrincipal.getAuthorities());
+
+        // Generate JWT
+        String jwt = jwtProvider.generateToken(authentication);
+
+        return ResponseEntity.ok(new JwtResponse(jwt, user.getUsernameEnc()));
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<?> registerUser(@Valid @RequestBody SignUpRequest signUpRequest) {
+
+        if (userRepository.existsByUsernameEnc(signUpRequest.getUsername())) {
+            return ResponseEntity.badRequest().body("Username is already taken!");
+        }
+
+        if (userRepository.existsByEmailEnc(signUpRequest.getEmail())) {
+            return ResponseEntity.badRequest().body("Email is already in use!");
+        }
+
+        // Hash password with salt
+        String[] hashAndSalt = pbkdf2Hasher.hashPasswordWithSalt(signUpRequest.getPassword());
+        String hash = hashAndSalt[0];
+        String salt = hashAndSalt[1];
+
+        User user = new User();
+        user.setUsernameEnc(signUpRequest.getUsername());
+        user.setEmailEnc(signUpRequest.getEmail());
+        user.setEmailMasked(maskEmail(signUpRequest.getEmail()));
+        user.setFirstNameEnc(signUpRequest.getFirstName());
+        user.setLastNameEnc(signUpRequest.getLastName());
+        user.setPasswordHash(hash);
+        user.setPasswordSalt(salt);
+        user.setRole("USER");
+        user.setCreationDate(LocalDateTime.now());
+
+        User savedUser = userRepository.save(user);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "User registered successfully");
+        response.put("username", savedUser.getUsernameEnc());
+
+        return ResponseEntity.ok(response);
+    }
+
+    // ---------- HELPER ----------
+    private String maskEmail(String email) {
+        int atIndex = email.indexOf("@");
+        if (atIndex <= 1)
+            return "***" + email.substring(atIndex);
+        return email.charAt(0) + "***" + email.substring(atIndex);
+    }
+}
+
+
+--- backend/src/main/java/com/videogamedb/app/controllers/FollowController.java ---
+// FollowController.java
+package com.videogamedb.app.controllers;
+
+import com.videogamedb.app.models.Follow;
+import com.videogamedb.app.services.FollowService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/follows")
+public class FollowController {
+    private final FollowService followService;
+
+    public FollowController(FollowService followService) {
+        this.followService = followService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Follow>> getAllFollows() {
+        List<Follow> follows = followService.getAllFollows();
+        return ResponseEntity.ok(follows);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Follow> getFollowById(@PathVariable String id) {
+        Optional<Follow> follow = followService.getFollowById(id);
+        return follow.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/follower/{followerId}")
+    public ResponseEntity<List<Follow>> getFollowsByFollowerId(@PathVariable String followerId) {
+        List<Follow> follows = followService.getFollowsByFollowerId(followerId);
+        return ResponseEntity.ok(follows);
+    }
+
+    @GetMapping("/followed/{followedId}")
+    public ResponseEntity<List<Follow>> getFollowsByFollowedId(@PathVariable String followedId) {
+        List<Follow> follows = followService.getFollowsByFollowedId(followedId);
+        return ResponseEntity.ok(follows);
+    }
+
+    @GetMapping("/follower/{followerId}/followed/{followedId}")
+    public ResponseEntity<Follow> getFollowByFollowerAndFollowed(
+            @PathVariable String followerId,
+            @PathVariable String followedId) {
+        Follow follow = followService.getFollowByFollowerAndFollowed(followerId, followedId);
+        if (follow != null) {
+            return ResponseEntity.ok(follow);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @GetMapping("/follower/{followerId}/count")
+    public ResponseEntity<Long> countByFollowerId(@PathVariable String followerId) {
+        long count = followService.countByFollowerId(followerId);
+        return ResponseEntity.ok(count);
+    }
+
+    @GetMapping("/followed/{followedId}/count")
+    public ResponseEntity<Long> countByFollowedId(@PathVariable String followedId) {
+        long count = followService.countByFollowedId(followedId);
+        return ResponseEntity.ok(count);
+    }
+
+    @PostMapping
+    public ResponseEntity<Follow> createFollow(@RequestBody Follow follow) {
+        Follow createdFollow = followService.createFollow(follow);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdFollow);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteFollow(@PathVariable String id) {
+        followService.deleteFollow(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/follower/{followerId}/followed/{followedId}")
+    public ResponseEntity<Void> unfollow(
+            @PathVariable String followerId,
+            @PathVariable String followedId) {
+        followService.unfollow(followerId, followedId);
+        return ResponseEntity.noContent().build();
+    }
+}
+
+--- backend/src/main/java/com/videogamedb/app/controllers/AccessTimeController.java ---
+// AccessTimeController.java
+package com.videogamedb.app.controllers;
+
+import com.videogamedb.app.models.AccessTime;
+import com.videogamedb.app.services.AccessTimeService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/access-times")
+public class AccessTimeController {
+    private final AccessTimeService accessTimeService;
+
+    public AccessTimeController(AccessTimeService accessTimeService) {
+        this.accessTimeService = accessTimeService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<AccessTime>> getAllAccessTimes() {
+        List<AccessTime> accessTimes = accessTimeService.getAllAccessTimes();
+        return ResponseEntity.ok(accessTimes);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<AccessTime> getAccessTimeById(@PathVariable String id) {
+        Optional<AccessTime> accessTime = accessTimeService.getAccessTimeById(id);
+        return accessTime.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<AccessTime>> getAccessTimesByUserId(@PathVariable String userId) {
+        List<AccessTime> accessTimes = accessTimeService.getAccessTimesByUserId(userId);
+        return ResponseEntity.ok(accessTimes);
+    }
+
+    @GetMapping("/after")
+    public ResponseEntity<List<AccessTime>> getAccessTimesAfter(@RequestParam LocalDateTime time) {
+        List<AccessTime> accessTimes = accessTimeService.getAccessTimesAfter(time);
+        return ResponseEntity.ok(accessTimes);
+    }
+
+    @GetMapping("/range")
+    public ResponseEntity<List<AccessTime>> getAccessTimesBetween(
+            @RequestParam LocalDateTime start, 
+            @RequestParam LocalDateTime end) {
+        List<AccessTime> accessTimes = accessTimeService.getAccessTimesBetween(start, end);
+        return ResponseEntity.ok(accessTimes);
+    }
+
+    @GetMapping("/user/{userId}/range")
+    public ResponseEntity<List<AccessTime>> getUserAccessInDateRange(
+            @PathVariable String userId,
+            @RequestParam LocalDateTime start,
+            @RequestParam LocalDateTime end) {
+        List<AccessTime> accessTimes = accessTimeService.getUserAccessInDateRange(userId, start, end);
+        return ResponseEntity.ok(accessTimes);
+    }
+
+    @PostMapping
+    public ResponseEntity<AccessTime> createAccessTime(@RequestBody AccessTime accessTime) {
+        AccessTime createdAccessTime = accessTimeService.createAccessTime(accessTime);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdAccessTime);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<AccessTime> updateAccessTime(
+            @PathVariable String id, 
+            @RequestBody AccessTime accessTimeDetails) {
+        AccessTime updatedAccessTime = accessTimeService.updateAccessTime(id, accessTimeDetails);
+        if (updatedAccessTime != null) {
+            return ResponseEntity.ok(updatedAccessTime);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteAccessTime(@PathVariable String id) {
+        accessTimeService.deleteAccessTime(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+
+--- backend/src/main/java/com/videogamedb/app/controllers/GenreController.java ---
+// GenreController.java
+package com.videogamedb.app.controllers;
+
+import com.videogamedb.app.models.Genre;
+import com.videogamedb.app.services.GenreService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/genres")
+public class GenreController {
+    private final GenreService genreService;
+
+    public GenreController(GenreService genreService) {
+        this.genreService = genreService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Genre>> getAllGenres() {
+        List<Genre> genres = genreService.getAllGenres();
+        return ResponseEntity.ok(genres);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Genre> getGenreById(@PathVariable String id) {
+        Optional<Genre> genre = genreService.getGenreById(id);
+        return genre.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<Genre>> searchGenresByName(@RequestParam String name) {
+        List<Genre> genres = genreService.searchGenresByName(name);
+        return ResponseEntity.ok(genres);
+    }
+
+    @GetMapping("/name/{name}")
+    public ResponseEntity<Genre> getGenreByName(@PathVariable String name) {
+        Genre genre = genreService.getGenreByName(name);
+        if (genre != null) {
+            return ResponseEntity.ok(genre);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @PostMapping
+    public ResponseEntity<Genre> createGenre(@RequestBody Genre genre) {
+        Genre createdGenre = genreService.createGenre(genre);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdGenre);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Genre> updateGenre(
+            @PathVariable String id,
+            @RequestBody Genre genreDetails) {
+        Genre updatedGenre = genreService.updateGenre(id, genreDetails);
+        if (updatedGenre != null) {
+            return ResponseEntity.ok(updatedGenre);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteGenre(@PathVariable String id) {
+        genreService.deleteGenre(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+
+--- backend/src/main/java/com/videogamedb/app/controllers/OwnershipController.java ---
+// OwnershipController.java
+package com.videogamedb.app.controllers;
+
+import com.videogamedb.app.services.OwnershipService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/ownership")
+public class OwnershipController {
+    private final OwnershipService ownershipService;
+
+    public OwnershipController(OwnershipService ownershipService) {
+        this.ownershipService = ownershipService;
+    }
+
+    @PostMapping("/transfer")
+    public ResponseEntity<Void> transferOwnership(
+            @RequestParam String gameId,
+            @RequestParam String fromUserId,
+            @RequestParam String toUserId) {
+        try {
+            ownershipService.transferOwnership(gameId, fromUserId, toUserId);
+            return ResponseEntity.ok().build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(null);
+        }
+    }
+}
+
+--- backend/src/main/java/com/videogamedb/app/controllers/PlatformReleaseController.java ---
+// PlatformReleaseController.java
+package com.videogamedb.app.controllers;
+
+import com.videogamedb.app.models.PlatformRelease;
+import com.videogamedb.app.services.PlatformReleaseService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/platform-releases")
+public class PlatformReleaseController {
+    private final PlatformReleaseService platformReleaseService;
+
+    public PlatformReleaseController(PlatformReleaseService platformReleaseService) {
+        this.platformReleaseService = platformReleaseService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<PlatformRelease>> getAllPlatformReleases() {
+        List<PlatformRelease> platformReleases = platformReleaseService.getAllPlatformReleases();
+        return ResponseEntity.ok(platformReleases);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<PlatformRelease> getPlatformReleaseById(@PathVariable String id) {
+        Optional<PlatformRelease> platformRelease = platformReleaseService.getPlatformReleaseById(id);
+        return platformRelease.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/game/{gameId}")
+    public ResponseEntity<List<PlatformRelease>> getPlatformReleasesByGameId(@PathVariable String gameId) {
+        List<PlatformRelease> platformReleases = platformReleaseService.getPlatformReleasesByGameId(gameId);
+        return ResponseEntity.ok(platformReleases);
+    }
+
+    @GetMapping("/platform/{platformId}")
+    public ResponseEntity<List<PlatformRelease>> getPlatformReleasesByPlatformId(@PathVariable String platformId) {
+        List<PlatformRelease> platformReleases = platformReleaseService.getPlatformReleasesByPlatformId(platformId);
+        return ResponseEntity.ok(platformReleases);
+    }
+
+    @GetMapping("/game/{gameId}/platform/{platformId}")
+    public ResponseEntity<PlatformRelease> getPlatformReleaseByGameIdAndPlatformId(
+            @PathVariable String gameId,
+            @PathVariable String platformId) {
+        PlatformRelease platformRelease = platformReleaseService.getPlatformReleaseByGameIdAndPlatformId(gameId,
+                platformId);
+        if (platformRelease != null) {
+            return ResponseEntity.ok(platformRelease);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @GetMapping("/price/max/{maxPrice}")
+    public ResponseEntity<List<PlatformRelease>> getPlatformReleasesByMaxPrice(@PathVariable Double maxPrice) {
+        List<PlatformRelease> platformReleases = platformReleaseService.getPlatformReleasesByMaxPrice(maxPrice);
+        return ResponseEntity.ok(platformReleases);
+    }
+
+    @GetMapping("/price/range")
+    public ResponseEntity<List<PlatformRelease>> getPlatformReleasesByPriceRange(
+            @RequestParam Double minPrice,
+            @RequestParam Double maxPrice) {
+        List<PlatformRelease> platformReleases = platformReleaseService.getPlatformReleasesByPriceRange(minPrice,
+                maxPrice);
+        return ResponseEntity.ok(platformReleases);
+    }
+
+    @PostMapping
+    public ResponseEntity<PlatformRelease> createPlatformRelease(@RequestBody PlatformRelease platformRelease) {
+        PlatformRelease createdPlatformRelease = platformReleaseService.createPlatformRelease(platformRelease);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdPlatformRelease);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<PlatformRelease> updatePlatformRelease(
+            @PathVariable String id,
+            @RequestBody PlatformRelease platformReleaseDetails) {
+        PlatformRelease updatedPlatformRelease = platformReleaseService.updatePlatformRelease(id,
+                platformReleaseDetails);
+        if (updatedPlatformRelease != null) {
+            return ResponseEntity.ok(updatedPlatformRelease);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletePlatformRelease(@PathVariable String id) {
+        platformReleaseService.deletePlatformRelease(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+
+--- backend/src/main/java/com/videogamedb/app/controllers/UserController.java ---
+// UserController.java
+package com.videogamedb.app.controllers;
+
+import com.videogamedb.app.models.User;
+import com.videogamedb.app.services.UserService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/users")
+public class UserController {
+    private final UserService userService;
+
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<User>> getAllUsers() {
+        List<User> users = userService.getAllUsers();
+        return ResponseEntity.ok(users);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<User> getUserById(@PathVariable String id) {
+        Optional<User> user = userService.getUserById(id);
+        return user.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/username/{usernameEnc}")
+    public ResponseEntity<User> getUserByUsernameEnc(@PathVariable String usernameEnc) {
+        Optional<User> user = userService.getUserByUsernameEnc(usernameEnc);
+        return user.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/email/{emailEnc}")
+    public ResponseEntity<User> getUserByEmailEnc(@PathVariable String emailEnc) {
+        Optional<User> user = userService.getUserByEmailEnc(emailEnc);
+        return user.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/email-masked/{emailMasked}")
+    public ResponseEntity<User> getUserByEmailMasked(@PathVariable String emailMasked) {
+        Optional<User> user = userService.getUserByEmailMasked(emailMasked);
+        return user.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/role/{role}")
+    public ResponseEntity<List<User>> getUsersByRole(@PathVariable String role) {
+        List<User> users = userService.getUsersByRole(role);
+        return ResponseEntity.ok(users);
+    }
+
+    @GetMapping("/created-after")
+    public ResponseEntity<List<User>> getUsersCreatedAfter(@RequestParam LocalDateTime date) {
+        List<User> users = userService.getUsersCreatedAfter(date);
+        return ResponseEntity.ok(users);
+    }
+
+    @GetMapping("/platform/{platform}")
+    public ResponseEntity<List<User>> getUsersByPlatform(@PathVariable String platform) {
+        List<User> users = userService.getUsersByPlatform(platform);
+        return ResponseEntity.ok(users);
+    }
+
+    @GetMapping("/audit-token/{auditToken}")
+    public ResponseEntity<User> getUserByAuditToken(@PathVariable String auditToken) {
+        Optional<User> user = userService.getUserByAuditToken(auditToken);
+        return user.map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping
+    public ResponseEntity<User> createUser(@RequestBody User user) {
+        User createdUser = userService.createUser(user);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdUser);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<User> updateUser(
+            @PathVariable String id,
+            @RequestBody User userDetails) {
+        User updatedUser = userService.updateUser(id, userDetails);
+        if (updatedUser != null) {
+            return ResponseEntity.ok(updatedUser);
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteUser(@PathVariable String id) {
+        userService.deleteUser(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+
